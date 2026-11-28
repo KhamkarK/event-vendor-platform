@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.models.user import UserRole
 
 MAX_PROFILE_URLS = 3
+MAX_DESCRIPTION_WORDS = 200
 
 
 class VendorProfileOut(BaseModel):
@@ -96,6 +97,22 @@ class VendorProfileUpdate(BaseModel):
             return None
         # Trim, drop blanks and duplicates (order kept) — same shape as profile_urls above.
         return list(dict.fromkeys(loc.strip() for loc in locations if loc.strip()))
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, description: str | None) -> str | None:
+        if description is None:
+            return None
+        # Trim, and treat an all-whitespace value as "cleared" (None) rather
+        # than storing an empty string — same intent as profile_urls/
+        # service_locations dropping blanks above.
+        cleaned = description.strip()
+        if not cleaned:
+            return None
+        word_count = len(cleaned.split())
+        if word_count > MAX_DESCRIPTION_WORDS:
+            raise ValueError(f"Description must be at most {MAX_DESCRIPTION_WORDS} words (currently {word_count})")
+        return cleaned
 
 
 class UserOut(BaseModel):

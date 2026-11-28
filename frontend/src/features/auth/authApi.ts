@@ -45,9 +45,12 @@ export async function requestPremiumMembership(): Promise<User> {
   return data;
 }
 
-/** Lets a vendor update their own business-profile fields (profile_urls and
- * service_locations — see AccountDetailsModal's "Business details" section). */
+/** Lets a vendor update their own business-profile fields (description,
+ * profile_urls and service_locations — see AccountDetailsModal's "Business
+ * details" section). description is capped at 200 words (also enforced
+ * server-side by VendorProfileUpdate). */
 export async function updateVendorProfile(payload: {
+  description?: string | null;
   profile_urls?: string[] | null;
   service_locations?: string[] | null;
 }): Promise<User> {

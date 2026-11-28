@@ -37,6 +37,12 @@ function Row({ icon, label, value }: { icon: React.ReactNode; label: string; val
  * from the already-loaded auth user, no extra API call. Shared by the mobile
  * AccountDetailsModal (below) and the desktop AccountDetailsDropdown. */
 const MAX_PROFILE_URLS = 3;
+const MAX_DESCRIPTION_WORDS = 200;
+
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
 
 function ProfileUrlField({ profile }: { profile: NonNullable<User["vendor_profile"]> }) {
   const updateUser = useAuthStore((state) => state.updateUser);
@@ -133,6 +139,82 @@ function ProfileUrlField({ profile }: { profile: NonNullable<User["vendor_profil
           variant="secondary"
           onClick={() => {
             setUrls(savedUrls.length ? savedUrls : [""]);
+            setEditing(false);
+          }}
+        >
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Lets a vendor write a free-text "about myself" blurb — their services and
+ * a bit about themselves — shown to customers on VendorDetailPage when they
+ * open this provider's detail page. Unrelated to a package's own
+ * description (VendorPackage.description, edited in PackageManager.tsx) —
+ * this is the vendor's own profile bio, stored in VendorProfile.description.
+ * Capped at 200 words (also enforced server-side by VendorProfileUpdate, so
+ * this is a UX nicety, not the only guard). Optional, same as today — an
+ * empty value just shows "Not set". Same in-place edit/save/cancel pattern
+ * as ProfileUrlField above. */
+function AboutMyselfField({ profile }: { profile: NonNullable<User["vendor_profile"]> }) {
+  const updateUser = useAuthStore((state) => state.updateUser);
+  const saved = profile.description ?? "";
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(saved);
+  const wordCount = countWords(text);
+  const overLimit = wordCount > MAX_DESCRIPTION_WORDS;
+
+  const mutation = useMutation({
+    mutationFn: (description: string) => updateVendorProfile({ description: description.trim() || null }),
+    onSuccess: (updated) => {
+      updateUser({ vendor_profile: updated.vendor_profile });
+      setText(updated.vendor_profile?.description ?? "");
+      toast.success("About myself updated");
+      setEditing(false);
+    },
+    onError: (error: any) => {
+      const detail = error?.response?.data?.detail;
+      toast.error(typeof detail === "string" ? detail : "Could not update about myself");
+    },
+  });
+
+  if (!editing) {
+    return (
+      <div className="flex items-start justify-between gap-3 py-2">
+        <Row icon={<UserIcon size={15} />} label="About myself" value={saved || "Not set"} />
+        <button onClick={() => setEditing(true)} className="mt-3 shrink-0 text-xs font-semibold text-brand-500 hover:underline">
+          Edit
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="py-2">
+      <p className="mb-1.5 text-sm font-medium text-neutral-700">About myself — your services and a bit about yourself</p>
+      <textarea
+        rows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Tell customers what you offer and a bit about yourself…"
+        className={`w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-neutral-900 outline-none transition-all duration-150 placeholder:text-neutral-400 focus:ring-4 focus:ring-brand-100 ${
+          overLimit ? "border-red-300 focus:border-red-400" : "border-neutral-200 focus:border-brand-400"
+        }`}
+      />
+      <p className={`mt-1 text-xs font-medium ${overLimit ? "text-red-500" : "text-neutral-400"}`}>
+        {wordCount} / {MAX_DESCRIPTION_WORDS} words
+      </p>
+      <div className="mt-3 flex gap-2">
+        <Button type="button" isLoading={mutation.isPending} disabled={overLimit} onClick={() => mutation.mutate(text)}>
+          Save
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            setText(saved);
             setEditing(false);
           }}
         >
@@ -251,7 +333,7 @@ export function AccountDetailsContent({ user }: { user: User }) {
             <Row icon={<Building2 size={15} />} label="Category" value={profile.category} />
             <Row icon={<MapPin size={15} />} label="Location" value={profile.location} />
             <TalukaField profile={profile} />
-            <Row icon={<UserIcon size={15} />} label="Description" value={profile.description} />
+            <AboutMyselfField profile={profile} />
             <ProfileUrlField profile={profile} />
             <Row
               icon={<Star size={15} />}
