@@ -1,8 +1,6 @@
 import { motion } from "framer-motion";
-import clsx from "clsx";
 import {
   CalendarCheck,
-  Download,
   FileText,
   Heart,
   LayoutDashboard,
@@ -16,8 +14,6 @@ import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { useAuthStore } from "@/store/authStore";
 import type { UserRole } from "@/types/user";
-
-const BROCHURE_PDF_PATH = "/brochure/EventKarma-Brochure.pdf";
 
 const roleCopy: Record<UserRole, { greeting: string; tagline: string }> = {
   customer: {
@@ -105,21 +101,6 @@ export function BrochureModal() {
           <Button onClick={dismissBrochure} fullWidth className="sm:flex-1">
             Get started
           </Button>
-          <motion.a
-            href={BROCHURE_PDF_PATH}
-            download="EventKarma-Brochure.pdf"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className={clsx(
-              "inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white",
-              "px-4 py-2.5 text-sm font-semibold text-neutral-700 transition-colors duration-200",
-              "hover:border-brand-300 hover:text-brand-600"
-            )}
-          >
-            <Download size={16} />
-            Download brochure
-          </motion.a>
         </div>
       </div>
     </Modal>
