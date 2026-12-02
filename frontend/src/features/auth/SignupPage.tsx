@@ -7,7 +7,6 @@ import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 
-import { SetuLogo } from "@/assets/SetuLogo";
 import { Button } from "@/components/common/Button";
 import { Input } from "@/components/common/Input";
 import { HERO_IMAGE_URL } from "@/constants/heroImage";
@@ -125,9 +124,7 @@ export function SignupPage() {
         className="accent-bar-top w-full max-w-lg overflow-hidden rounded-2xl2 bg-white p-8 shadow-2xl"
       >
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow">
-            <SetuLogo className="h-[24px] w-[24px]" />
-          </span>
+          <img src="/logo.png" alt="SohallaSetu" className="mb-3 h-16 w-auto" />
           <h1 className="text-2xl font-extrabold text-neutral-900">Create your account</h1>
           <p className="mt-1 text-sm text-neutral-500">Plan events smarter, or grow your service provider business</p>
         </div>

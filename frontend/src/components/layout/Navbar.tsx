@@ -3,7 +3,6 @@ import { Crown, LogOut, Menu, Search, ShieldAlert, User as UserIcon, X } from "l
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { SetuLogo } from "@/assets/SetuLogo";
 import { Button } from "@/components/common/Button";
 import { AccountDetailsDropdown } from "@/components/layout/AccountDetailsDropdown";
 import { AccountDetailsModal } from "@/components/layout/AccountDetailsModal";
@@ -133,24 +132,7 @@ export function Navbar() {
       )}
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-glow">
-            <SetuLogo className="h-[20px] w-[20px]" />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-lg font-semibold tracking-tight text-neutral-900">
-              SOHALLA<span className="text-brand-500">SETU</span>
-            </span>
-            <span lang="mr" className="mt-0.5 text-[11px] font-medium text-neutral-500" style={{ fontFamily: '"Noto Sans Devanagari", sans-serif' }}>
-              (सोहळासेतू)
-            </span>
-            <span
-              lang="mr"
-              className="mt-0.5 hidden whitespace-nowrap text-[9px] italic text-accent-500 sm:block"
-              style={{ fontFamily: '"Noto Sans Devanagari", sans-serif' }}
-            >
-              तुमचा सोहळा, आमची साथ — प्रत्येक गरजेसाठी सोहळासेतू!
-            </span>
-          </span>
+          <img src="/logo.png" alt="SohallaSetu" className="h-11 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
