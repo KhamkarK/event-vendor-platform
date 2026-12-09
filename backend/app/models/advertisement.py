@@ -27,6 +27,7 @@ class AdvertisementPlacement(str, enum.Enum):
     TOP_BANNER = "top_banner"
     EVENT_TYPES_SIDEBAR = "event_types_sidebar"
     EVENT_TYPES_BOTTOM = "event_types_bottom"
+    VENDOR_SEARCH_BANNER = "vendor_search_banner"
 
 
 class Advertisement(Base):

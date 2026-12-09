@@ -1,4 +1,4 @@
-export type AdvertisementPlacement = "top_banner" | "event_types_sidebar" | "event_types_bottom";
+export type AdvertisementPlacement = "top_banner" | "event_types_sidebar" | "event_types_bottom" | "vendor_search_banner";
 
 export interface Advertisement {
   id: number;

@@ -58,6 +58,11 @@ const PLACEMENT_TABS: { key: AdvertisementPlacement; label: string; description:
     label: "Event Types — Bottom",
     description: "Runs full-width at the bottom of the \"What are you planning?\" page, on every screen size.",
   },
+  {
+    key: "vendor_search_banner",
+    label: "Find Service Providers",
+    description: "Runs full-width between the filters and the results on the Find Service Providers page.",
+  },
 ];
 
 function BannerRow({ ad, position, total }: { ad: Advertisement; position: number; total: number }) {

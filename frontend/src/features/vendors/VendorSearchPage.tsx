@@ -3,8 +3,10 @@ import { Crown, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 
+import { AdSlot } from "@/components/common/AdSlot";
 import { EmptyState } from "@/components/common/EmptyState";
 import { PrimeMembershipModal } from "@/components/layout/PrimeMembershipModal";
+import { getActiveAdvertisements } from "@/features/advertisements/advertisementsApi";
 import { VendorCard } from "@/features/vendors/VendorCard";
 import { VendorFilters } from "@/features/vendors/VendorFilters";
 import { searchVendors, type VendorSearchFilters } from "@/features/vendors/vendorsApi";
@@ -30,6 +32,10 @@ export function VendorSearchPage() {
     queryKey: ["vendors", filters],
     queryFn: () => searchVendors(filters),
   });
+  const { data: searchAds } = useQuery({
+    queryKey: ["active-advertisements", "vendor_search_banner"],
+    queryFn: () => getActiveAdvertisements("vendor_search_banner"),
+  });
 
   return (
     <div>
@@ -53,6 +59,8 @@ export function VendorSearchPage() {
       )}
 
       <VendorFilters filters={filters} onChange={setFilters} />
+
+      <AdSlot ads={searchAds} className="mt-6 h-20 w-full rounded-2xl sm:h-28" />
 
       <div className="mt-6">
         {isLoading ? (
