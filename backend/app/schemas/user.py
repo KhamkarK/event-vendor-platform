@@ -61,6 +61,7 @@ class VendorProfileAdminOut(VendorProfileOut):
     owner_username: str
     owner_email: str | None = None
     owner_mobile: str | None = None
+    owner_unique_number: int | None = None
 
 
 class VendorProfileUpdate(BaseModel):
@@ -129,6 +130,9 @@ class UserOut(BaseModel):
     prime_requested: bool
     created_at: datetime
     vendor_profile: VendorProfileOut | None = None
+    # Permanent account number (1000+ for customers, 2000+ for service
+    # providers); see User.unique_number. None for admin accounts.
+    unique_number: int | None = None
 
 
 class UserUpdate(BaseModel):

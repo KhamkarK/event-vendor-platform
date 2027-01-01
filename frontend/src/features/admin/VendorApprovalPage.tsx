@@ -80,6 +80,9 @@ function VendorDragCard({
         {vendor.owner_full_name && (
           <p className="truncate text-xs text-neutral-400">Registered by {vendor.owner_full_name}</p>
         )}
+        {vendor.owner_unique_number != null && (
+          <p className="truncate text-xs text-neutral-400">Service Provider ID {vendor.owner_unique_number}</p>
+        )}
         <p className="truncate text-xs text-neutral-500">{vendor.category}</p>
         <p className="mt-1 flex items-center gap-1 text-xs text-neutral-500">
           <Star size={11} className="fill-accent-400 text-accent-400" /> {vendor.rating_avg.toFixed(1)} · {vendor.commission_rate}%

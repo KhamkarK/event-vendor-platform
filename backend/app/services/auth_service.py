@@ -30,6 +30,12 @@ class AuthService:
                 detail="business_name, category, location and at least one taluka are required for service provider signup",
             )
 
+        unique_number = None
+        if payload.role == UserRole.CUSTOMER:
+            unique_number = self.users.next_customer_number()
+        elif payload.role == UserRole.VENDOR:
+            unique_number = self.users.next_service_provider_number()
+
         user = User(
             username=payload.username,
             full_name=payload.full_name,
@@ -40,6 +46,7 @@ class AuthService:
             # Prime is now free/default for every customer account; vendor and
             # admin signups are unaffected (is_prime has no effect for them).
             is_prime=(payload.role == UserRole.CUSTOMER),
+            unique_number=unique_number,
         )
         user = self.users.create(user)
 
