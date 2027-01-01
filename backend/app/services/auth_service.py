@@ -29,6 +29,11 @@ class AuthService:
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="business_name, category, location and at least one taluka are required for service provider signup",
             )
+        if payload.role == UserRole.VENDOR and not payload.pan_number:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="PAN number is required for service provider signup",
+            )
 
         unique_number = None
         if payload.role == UserRole.CUSTOMER:
@@ -63,6 +68,8 @@ class AuthService:
                 category=payload.category,
                 location=payload.location,
                 service_locations=service_locations,
+                pan_number=payload.pan_number,
+                gst_number=payload.gst_number,
                 # Temporary: AUTO_APPROVE_VENDORS lets new vendors skip the
                 # admin-review queue and log in right away (see config.py).
                 is_approved=settings.AUTO_APPROVE_VENDORS,

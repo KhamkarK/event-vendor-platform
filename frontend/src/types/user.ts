@@ -10,8 +10,10 @@ export interface VendorProfile {
   service_locations?: string[] | null;
   /** Instagram/website link the vendor sets themselves — shown to customers on the search card below the contact number. */
   profile_url?: string | null;
-  /** Up to 3 Instagram/website links — shown to customers on the search card and the vendor detail page. */
+  /** Fixed 3-slot list — shown to customers on the search card and the vendor detail page: [0]=Instagram, [1]=Facebook, [2]=Website. */
   profile_urls?: string[] | null;
+  /** Google Maps (or similar) link to the vendor's location. */
+  location_map_url?: string | null;
   documents: string[] | null;
   commission_rate: number;
   rating_avg: number;

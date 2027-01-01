@@ -17,6 +17,8 @@ export interface SignupPayload {
   category?: string;
   location?: string;
   service_locations?: string[];
+  pan_number?: string;
+  gst_number?: string;
 }
 
 export async function loginRequest(payload: LoginPayload): Promise<AuthResponse> {
@@ -46,12 +48,13 @@ export async function requestPremiumMembership(): Promise<User> {
 }
 
 /** Lets a vendor update their own business-profile fields (description,
- * profile_urls and service_locations — see AccountDetailsModal's "Business
- * details" section). description is capped at 200 words (also enforced
- * server-side by VendorProfileUpdate). */
+ * profile_urls, location_map_url and service_locations — see
+ * AccountDetailsModal's "Business details" section). description is capped
+ * at 200 words (also enforced server-side by VendorProfileUpdate). */
 export async function updateVendorProfile(payload: {
   description?: string | null;
   profile_urls?: string[] | null;
+  location_map_url?: string | null;
   service_locations?: string[] | null;
 }): Promise<User> {
   const { data } = await apiClient.patch<User>("/users/me/vendor-profile", payload);
