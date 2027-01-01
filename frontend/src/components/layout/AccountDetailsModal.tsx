@@ -1,4 +1,4 @@
-import { Building2, Link as LinkIcon, Mail, MapPin, Phone, ShieldCheck, Star, User as UserIcon } from "lucide-react";
+import { Building2, Hash, Link as LinkIcon, Mail, MapPin, Phone, ShieldCheck, Star, User as UserIcon } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -316,6 +316,11 @@ export function AccountDetailsContent({ user }: { user: User }) {
       <div className="divide-y divide-neutral-100">
         <Row icon={<UserIcon size={15} />} label="Full name" value={user.full_name} />
         <Row icon={<UserIcon size={15} />} label="Username" value={user.username} />
+        <Row
+          icon={<Hash size={15} />}
+          label={user.role === "vendor" ? "Service Provider ID" : "Customer ID"}
+          value={user.unique_number}
+        />
         <Row icon={<Mail size={15} />} label="Email" value={user.email} />
         <Row icon={<Phone size={15} />} label="Mobile" value={user.mobile} />
         <Row

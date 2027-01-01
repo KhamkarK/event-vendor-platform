@@ -31,6 +31,12 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="user_role"), default=UserRole.CUSTOMER, nullable=False)
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # Permanent account number: assigned once at signup from a role-scoped
+    # Postgres sequence (see UserRepository.next_customer_number /
+    # .next_service_provider_number) — customers start at 1000, vendors
+    # ("service providers") start at 2000. Admin accounts are never assigned
+    # one, so this stays NULL for them.
+    unique_number: Mapped[int | None] = mapped_column(Integer, unique=True, index=True, nullable=True)
     # OTP verification is a planned future phase; columns exist now so the
     # schema doesn't need another migration when it ships.
     is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -126,3 +132,7 @@ class VendorProfile(Base):
     @property
     def owner_mobile(self) -> str | None:
         return self.user.mobile
+
+    @property
+    def owner_unique_number(self) -> int | None:
+        return self.user.unique_number

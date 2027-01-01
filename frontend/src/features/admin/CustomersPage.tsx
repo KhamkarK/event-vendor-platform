@@ -60,7 +60,10 @@ function CustomerDragCard({
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-neutral-800">{customer.full_name}</p>
-        <p className="truncate text-xs text-neutral-400">@{customer.username}</p>
+        <p className="truncate text-xs text-neutral-400">
+          @{customer.username}
+          {customer.unique_number != null && <> · Customer ID {customer.unique_number}</>}
+        </p>
         {customer.email && (
           <p className="mt-1 flex items-center gap-1 truncate text-xs text-neutral-500">
             <Mail size={11} /> {customer.email}

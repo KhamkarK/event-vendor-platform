@@ -28,6 +28,8 @@ export interface VendorProfile {
   owner_username?: string;
   owner_email?: string | null;
   owner_mobile?: string | null;
+  /** Only present on admin endpoints — the registrant's Service Provider ID (see User.unique_number). */
+  owner_unique_number?: number | null;
 }
 
 export interface User {
@@ -42,6 +44,8 @@ export interface User {
   prime_requested: boolean;
   created_at: string;
   vendor_profile: VendorProfile | null;
+  /** Permanent account number — 1000+ for customers, 2000+ for service providers. Null for admin accounts. */
+  unique_number: number | null;
 }
 
 export interface AuthResponse {

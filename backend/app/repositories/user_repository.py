@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.models.user import User, UserRole, VendorProfile
@@ -7,6 +7,16 @@ from app.models.user import User, UserRole, VendorProfile
 class UserRepository:
     def __init__(self, db: Session):
         self.db = db
+
+    def next_customer_number(self) -> int:
+        """Next value from customer_number_seq (starts at 1000 — see the
+        add_user_unique_number migration). A real Postgres sequence, not a
+        MAX()+1 query, so concurrent signups can't collide."""
+        return self.db.execute(text("SELECT nextval('customer_number_seq')")).scalar_one()
+
+    def next_service_provider_number(self) -> int:
+        """Next value from service_provider_number_seq (starts at 2000)."""
+        return self.db.execute(text("SELECT nextval('service_provider_number_seq')")).scalar_one()
 
     def get_by_id(self, user_id: int) -> User | None:
         return self.db.get(User, user_id)
