@@ -1,4 +1,4 @@
-import { Building2, Hash, LifeBuoy, Link as LinkIcon, Mail, MapPin, Phone, ShieldCheck, Star, User as UserIcon } from "lucide-react";
+import { Building2, Facebook, Globe, Hash, Instagram, LifeBuoy, Map, Mail, MapPin, Phone, ShieldCheck, Star, User as UserIcon } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -36,7 +36,6 @@ function Row({ icon, label, value }: { icon: React.ReactNode; label: string; val
  * role has, plus the full vendor-profile block for vendors. Pulled straight
  * from the already-loaded auth user, no extra API call. Shared by the mobile
  * AccountDetailsModal (below) and the desktop AccountDetailsDropdown. */
-const MAX_PROFILE_URLS = 3;
 const MAX_DESCRIPTION_WORDS = 200;
 const SUPPORT_EMAIL = "Sohallasetu@gmail.com";
 
@@ -45,17 +44,28 @@ function countWords(text: string): number {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-function ProfileUrlField({ profile }: { profile: NonNullable<User["vendor_profile"]> }) {
+/** Instagram/Facebook/Website are fixed positions within the existing
+ * `profile_urls` list ([0]/[1]/[2] — no schema change), plus the separate
+ * `location_map_url` field, all edited together as one group. If an earlier
+ * slot is left blank while a later one is filled, the backend compacts
+ * blanks out of `profile_urls`, so the saved values can shift up a slot on
+ * the next load — filling the fields in order (Instagram, then Facebook,
+ * then Website) avoids this. */
+function ProfileLinksField({ profile }: { profile: NonNullable<User["vendor_profile"]> }) {
   const updateUser = useAuthStore((state) => state.updateUser);
   const savedUrls = profile.profile_urls ?? [];
+  const savedMapUrl = profile.location_map_url ?? "";
   const [editing, setEditing] = useState(false);
-  const [urls, setUrls] = useState<string[]>(savedUrls.length ? savedUrls : [""]);
+  const [urls, setUrls] = useState<string[]>([savedUrls[0] ?? "", savedUrls[1] ?? "", savedUrls[2] ?? ""]);
+  const [mapUrl, setMapUrl] = useState(savedMapUrl);
 
   const mutation = useMutation({
-    mutationFn: (cleaned: string[]) => updateVendorProfile({ profile_urls: cleaned }),
+    mutationFn: (payload: { profile_urls: string[]; location_map_url: string | null }) => updateVendorProfile(payload),
     onSuccess: (updated) => {
       updateUser({ vendor_profile: updated.vendor_profile });
-      setUrls(updated.vendor_profile?.profile_urls?.length ? updated.vendor_profile.profile_urls : [""]);
+      const updatedUrls = updated.vendor_profile?.profile_urls ?? [];
+      setUrls([updatedUrls[0] ?? "", updatedUrls[1] ?? "", updatedUrls[2] ?? ""]);
+      setMapUrl(updated.vendor_profile?.location_map_url ?? "");
       toast.success("Profile links updated");
       setEditing(false);
     },
@@ -66,30 +76,30 @@ function ProfileUrlField({ profile }: { profile: NonNullable<User["vendor_profil
   });
 
   const handleSave = () => {
-    const cleaned = urls.map((url) => url.trim()).filter(Boolean);
-    if (cleaned.some((url) => !/^https?:\/\//i.test(url))) {
+    const cleanedUrls = urls.map((url) => url.trim());
+    const cleanedMapUrl = mapUrl.trim();
+    if ([...cleanedUrls, cleanedMapUrl].some((url) => url && !/^https?:\/\//i.test(url))) {
       toast.error("Each link must start with http:// or https://");
       return;
     }
-    mutation.mutate(cleaned);
+    mutation.mutate({ profile_urls: cleanedUrls, location_map_url: cleanedMapUrl || null });
+  };
+
+  const handleCancel = () => {
+    setUrls([savedUrls[0] ?? "", savedUrls[1] ?? "", savedUrls[2] ?? ""]);
+    setMapUrl(savedMapUrl);
+    setEditing(false);
   };
 
   if (!editing) {
     return (
       <div className="flex items-start justify-between gap-3 py-2">
-        <Row
-          icon={<LinkIcon size={15} />}
-          label="Profile links (Instagram/website)"
-          value={
-            savedUrls.length
-              ? savedUrls.map((url) => (
-                  <span key={url} className="block truncate">
-                    {url}
-                  </span>
-                ))
-              : "Not set"
-          }
-        />
+        <div className="min-w-0 flex-1 divide-y divide-neutral-100">
+          <Row icon={<Instagram size={15} />} label="Instagram" value={urls[0] || "Not set"} />
+          <Row icon={<Facebook size={15} />} label="Facebook" value={urls[1] || "Not set"} />
+          <Row icon={<Globe size={15} />} label="Website" value={urls[2] || "Not set"} />
+          <Row icon={<Map size={15} />} label="Location map" value={mapUrl || "Not set"} />
+        </div>
         <button onClick={() => setEditing(true)} className="mt-3 shrink-0 text-xs font-semibold text-brand-500 hover:underline">
           Edit
         </button>
@@ -99,50 +109,33 @@ function ProfileUrlField({ profile }: { profile: NonNullable<User["vendor_profil
 
   return (
     <div className="py-2">
-      <p className="mb-1.5 text-sm font-medium text-neutral-700">Profile links (Instagram/website) — up to {MAX_PROFILE_URLS}</p>
+      <p className="mb-1.5 text-sm font-medium text-neutral-700">Profile links</p>
       <div className="flex flex-col gap-2">
-        {urls.map((url, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <div className="flex-1">
-              <Input
-                placeholder="https://instagram.com/yourbusiness"
-                value={url}
-                onChange={(e) => setUrls((current) => current.map((u, i) => (i === index ? e.target.value : u)))}
-              />
-            </div>
-            {urls.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setUrls((current) => current.filter((_, i) => i !== index))}
-                className="shrink-0 text-xs font-semibold text-red-500 hover:underline"
-              >
-                Remove
-              </button>
-            )}
-          </div>
-        ))}
+        <Input
+          label="Instagram"
+          placeholder="https://instagram.com/yourbusiness"
+          value={urls[0]}
+          onChange={(e) => setUrls((current) => [e.target.value, current[1], current[2]])}
+        />
+        <Input
+          label="Facebook"
+          placeholder="https://facebook.com/yourbusiness"
+          value={urls[1]}
+          onChange={(e) => setUrls((current) => [current[0], e.target.value, current[2]])}
+        />
+        <Input
+          label="Website"
+          placeholder="https://yourbusiness.com"
+          value={urls[2]}
+          onChange={(e) => setUrls((current) => [current[0], current[1], e.target.value])}
+        />
+        <Input label="Location map" placeholder="https://maps.google.com/?q=..." value={mapUrl} onChange={(e) => setMapUrl(e.target.value)} />
       </div>
-      {urls.length < MAX_PROFILE_URLS && (
-        <button
-          type="button"
-          onClick={() => setUrls((current) => [...current, ""])}
-          className="mt-2 text-xs font-semibold text-brand-500 hover:underline"
-        >
-          + Add another link
-        </button>
-      )}
       <div className="mt-3 flex gap-2">
         <Button type="button" isLoading={mutation.isPending} onClick={handleSave}>
           Save
         </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            setUrls(savedUrls.length ? savedUrls : [""]);
-            setEditing(false);
-          }}
-        >
+        <Button type="button" variant="secondary" onClick={handleCancel}>
           Cancel
         </Button>
       </div>
@@ -158,7 +151,7 @@ function ProfileUrlField({ profile }: { profile: NonNullable<User["vendor_profil
  * Capped at 200 words (also enforced server-side by VendorProfileUpdate, so
  * this is a UX nicety, not the only guard). Optional, same as today — an
  * empty value just shows "Not set". Same in-place edit/save/cancel pattern
- * as ProfileUrlField above. */
+ * as ProfileLinksField above. */
 function AboutMyselfField({ profile }: { profile: NonNullable<User["vendor_profile"]> }) {
   const updateUser = useAuthStore((state) => state.updateUser);
   const saved = profile.description ?? "";
@@ -232,7 +225,7 @@ function AboutMyselfField({ profile }: { profile: NonNullable<User["vendor_profi
  * as before; falls back to the full combined taluka list for any vendor
  * registered before districts existed, whose `location` isn't one of the 3
  * known districts, so they're never left with an empty list to edit. Same
- * in-place edit/save/cancel pattern as ProfileUrlField above. At least one
+ * in-place edit/save/cancel pattern as ProfileLinksField above. At least one
  * taluka is required, same as at signup. */
 function TalukaField({ profile }: { profile: NonNullable<User["vendor_profile"]> }) {
   const updateUser = useAuthStore((state) => state.updateUser);
@@ -349,7 +342,7 @@ export function AccountDetailsContent({ user }: { user: User }) {
             <Row icon={<MapPin size={15} />} label="Location" value={profile.location} />
             <TalukaField profile={profile} />
             <AboutMyselfField profile={profile} />
-            <ProfileUrlField profile={profile} />
+            <ProfileLinksField profile={profile} />
             <Row
               icon={<Star size={15} />}
               label="Rating"

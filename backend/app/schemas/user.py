@@ -25,6 +25,8 @@ class VendorProfileOut(BaseModel):
     # Up to 3 Instagram/website links, shown to customers on the vendor search
     # card and the vendor detail page.
     profile_urls: list[str] | None = None
+    # Google Maps (or similar) link to the vendor's location.
+    location_map_url: str | None = None
     documents: list[str] | None = None
     commission_rate: float
     rating_avg: float
@@ -72,7 +74,23 @@ class VendorProfileUpdate(BaseModel):
     service_locations: list[str] | None = None
     profile_url: str | None = None
     profile_urls: list[str] | None = None
+    location_map_url: str | None = None
     documents: list[str] | None = None
+
+    @field_validator("location_map_url")
+    @classmethod
+    def validate_location_map_url(cls, url: str | None) -> str | None:
+        if url is None:
+            return None
+        cleaned = url.strip()
+        if not cleaned:
+            return None
+        if len(cleaned) > 500:
+            raise ValueError("Location map link must be at most 500 characters")
+        # http(s) only — same rule as profile_urls, rendered as a clickable anchor.
+        if not cleaned.lower().startswith(("http://", "https://")):
+            raise ValueError("Location map link must start with http:// or https://")
+        return cleaned
 
     @field_validator("profile_urls")
     @classmethod

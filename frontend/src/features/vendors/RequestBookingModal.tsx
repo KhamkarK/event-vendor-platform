@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX2 } from "lucide-react";
+import { CalendarX2, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -152,6 +152,12 @@ export function RequestBookingModal({ isOpen, onClose, vendor }: RequestBookingM
               </select>
             </div>
           )}
+
+          <p className="flex items-start gap-1.5 text-xs text-neutral-500">
+            <ShieldAlert size={14} className="mt-0.5 shrink-0 text-amber-500" />
+            Always verify the service provider's identity and details directly with them before making any payment. SohallaSetu does not process payments
+            on your behalf.
+          </p>
 
           <Button fullWidth isLoading={submitting} onClick={handleSubmit}>
             Send booking request

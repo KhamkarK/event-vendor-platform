@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowLeft, Crown, Heart, Link as LinkIcon, MapPin, Package, Phone, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, Crown, Facebook, Globe, Heart, Instagram, Map, MapPin, Package, Phone, ShieldAlert, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -224,20 +224,52 @@ export function VendorDetailPage() {
       <div className="mt-8">
         <h2 className="mb-4 text-lg font-bold text-neutral-900">Profile</h2>
         <Card>
-          {vendor.profile_urls && vendor.profile_urls.length > 0 ? (
+          {vendor.profile_urls?.[0] || vendor.profile_urls?.[1] || vendor.profile_urls?.[2] || vendor.location_map_url ? (
             <div className="flex flex-col gap-2">
-              {vendor.profile_urls.map((url) => (
+              {vendor.profile_urls?.[0] && (
                 <a
-                  key={url}
-                  href={url}
+                  href={vendor.profile_urls[0]}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex max-w-full items-center gap-2 text-sm text-brand-500 hover:underline"
                 >
-                  <LinkIcon size={14} className="shrink-0" />
-                  <span className="truncate">{url}</span>
+                  <Instagram size={14} className="shrink-0" />
+                  <span className="truncate">Instagram</span>
                 </a>
-              ))}
+              )}
+              {vendor.profile_urls?.[1] && (
+                <a
+                  href={vendor.profile_urls[1]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex max-w-full items-center gap-2 text-sm text-brand-500 hover:underline"
+                >
+                  <Facebook size={14} className="shrink-0" />
+                  <span className="truncate">Facebook</span>
+                </a>
+              )}
+              {vendor.profile_urls?.[2] && (
+                <a
+                  href={vendor.profile_urls[2]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex max-w-full items-center gap-2 text-sm text-brand-500 hover:underline"
+                >
+                  <Globe size={14} className="shrink-0" />
+                  <span className="truncate">Website</span>
+                </a>
+              )}
+              {vendor.location_map_url && (
+                <a
+                  href={vendor.location_map_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex max-w-full items-center gap-2 text-sm text-brand-500 hover:underline"
+                >
+                  <Map size={14} className="shrink-0" />
+                  <span className="truncate">Location map</span>
+                </a>
+              )}
             </div>
           ) : (
             <p className="text-sm text-neutral-400">Not updated</p>
@@ -245,7 +277,12 @@ export function VendorDetailPage() {
         </Card>
       </div>
 
-      <div className="mt-8 flex justify-end">
+      <div className="mt-8 flex flex-col items-end gap-2">
+        <p className="flex max-w-md items-start gap-1.5 text-right text-xs text-neutral-500">
+          <ShieldAlert size={14} className="mt-0.5 shrink-0 text-amber-500" />
+          Always verify a service provider's identity, packages and pricing directly with them before making any payment. SohallaSetu does not process
+          payments on your behalf.
+        </p>
         <Button onClick={handleBookClick}>Request booking</Button>
       </div>
 

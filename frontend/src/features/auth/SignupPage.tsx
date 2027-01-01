@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { Briefcase, Building2, Mail, MapPin, Phone, User as UserIcon } from "lucide-react";
+import { Briefcase, Building2, CreditCard, FileText, Mail, MapPin, Phone, User as UserIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -16,6 +16,11 @@ import { signupRequest } from "@/features/auth/authApi";
 import { useAuthStore } from "@/store/authStore";
 import type { UserRole } from "@/types/user";
 
+// Standard Indian PAN (10 chars, e.g. ABCDE1234F) and GSTIN (15 chars) formats
+// — same rule enforced server-side in SignupRequest.
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[A-Z0-9]{1}$/;
+
 const schema = z
   .object({
     full_name: z.string().min(2, "Enter your full name"),
@@ -28,6 +33,8 @@ const schema = z
     category: z.string().optional(),
     location: z.string().optional(),
     service_locations: z.array(z.string()).optional(),
+    pan_number: z.string().optional(),
+    gst_number: z.string().optional(),
   })
   .refine((data) => data.role !== "vendor" || !!data.business_name, {
     message: "Business name is required for service providers",
@@ -52,6 +59,18 @@ const schema = z
   .refine((data) => data.role !== "vendor" || !!data.mobile, {
     message: "Mobile is required for service providers",
     path: ["mobile"],
+  })
+  .refine((data) => data.role !== "vendor" || !!data.pan_number, {
+    message: "PAN number is required for service providers",
+    path: ["pan_number"],
+  })
+  .refine((data) => !data.pan_number || PAN_REGEX.test(data.pan_number.toUpperCase()), {
+    message: "Enter a valid PAN number, e.g. ABCDE1234F",
+    path: ["pan_number"],
+  })
+  .refine((data) => !data.gst_number || GST_REGEX.test(data.gst_number.toUpperCase()), {
+    message: "Enter a valid 15-character GST number",
+    path: ["gst_number"],
   });
 
 type FormValues = z.infer<typeof schema>;
@@ -100,6 +119,8 @@ export function SignupPage() {
         ...values,
         email: values.email || undefined,
         mobile: values.mobile || undefined,
+        pan_number: values.pan_number || undefined,
+        gst_number: values.gst_number || undefined,
       });
       setSession(auth);
       toast.success(`Welcome to SOHALLASETU, ${auth.user.full_name.split(" ")[0]}!`);
@@ -250,6 +271,20 @@ export function SignupPage() {
                   )}
                 </div>
               )}
+              <Input
+                label="PAN number"
+                icon={<CreditCard size={16} />}
+                placeholder="ABCDE1234F"
+                error={errors.pan_number?.message}
+                {...register("pan_number")}
+              />
+              <Input
+                label="GST number (optional)"
+                icon={<FileText size={16} />}
+                placeholder="22AAAAA0000A1Z5"
+                error={errors.gst_number?.message}
+                {...register("gst_number")}
+              />
             </motion.div>
           )}
 

@@ -67,6 +67,12 @@ class VendorProfile(Base):
 
     business_name: Mapped[str] = mapped_column(String(150), nullable=False)
     category: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. Catering, Venue, Photography
+    # KYC identifiers collected at signup (see SignupRequest / AuthService.signup).
+    # PAN is mandatory for vendors; GST is optional (not every service provider
+    # is GST-registered). Registration-only: not exposed via VendorProfileOut,
+    # so they never reach customer-facing search/detail responses.
+    pan_number: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    gst_number: Mapped[str | None] = mapped_column(String(15), nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     location: Mapped[str | None] = mapped_column(String(255), nullable=True)
     # Other towns (besides `location`, their primary/home base) this vendor is
@@ -79,7 +85,13 @@ class VendorProfile(Base):
     profile_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # Up to 3 http(s) links (Instagram/website) shown to customers on the search
     # card and the vendor detail page; supersedes the single `profile_url` above.
+    # The UI treats the 3 slots as fixed positions — [0]=Instagram, [1]=Facebook,
+    # [2]=Website (see AccountDetailsModal.tsx) — though this column itself is
+    # still just a plain ordered list, same as before.
     profile_urls: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # A single Google Maps (or similar) link to the vendor's location, shown to
+    # customers alongside the profile links above. Same http(s)/length rule.
+    location_map_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     documents: Mapped[list | None] = mapped_column(  # list of uploaded document URLs for KYC
         __import__("sqlalchemy").JSON, nullable=True, default=list
     )
