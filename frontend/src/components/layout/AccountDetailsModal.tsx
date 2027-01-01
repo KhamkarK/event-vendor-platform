@@ -1,4 +1,4 @@
-import { Building2, Hash, Link as LinkIcon, Mail, MapPin, Phone, ShieldCheck, Star, User as UserIcon } from "lucide-react";
+import { Building2, Hash, LifeBuoy, Link as LinkIcon, Mail, MapPin, Phone, ShieldCheck, Star, User as UserIcon } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -38,6 +38,7 @@ function Row({ icon, label, value }: { icon: React.ReactNode; label: string; val
  * AccountDetailsModal (below) and the desktop AccountDetailsDropdown. */
 const MAX_PROFILE_URLS = 3;
 const MAX_DESCRIPTION_WORDS = 200;
+const SUPPORT_EMAIL = "Sohallasetu@gmail.com";
 
 function countWords(text: string): number {
   const trimmed = text.trim();
@@ -327,6 +328,15 @@ export function AccountDetailsContent({ user }: { user: User }) {
           icon={<ShieldCheck size={15} />}
           label="Member since"
           value={new Date(user.created_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
+        />
+        <Row
+          icon={<LifeBuoy size={15} />}
+          label="Customer Support"
+          value={
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-brand-600 hover:underline">
+              {SUPPORT_EMAIL}
+            </a>
+          }
         />
       </div>
 
